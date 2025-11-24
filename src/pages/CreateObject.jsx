@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
 import api from "../api/axios";
 import { useNavigate } from "react-router-dom";
+import { AuthContext } from "../context/AuthContext";
 
 export default function CreateObject() {
   const [titulo, setTitulo] = useState("");
@@ -8,8 +9,10 @@ export default function CreateObject() {
   const [categoria, setCategoria] = useState("");
   const [estado, setEstado] = useState("");
   const [fotos, setFotos] = useState([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const nav = useNavigate();
+  const { refreshUser } = useContext(AuthContext);
 
   const handleFileChange = (e) => {
     const selected = Array.from(e.target.files);
@@ -27,14 +30,8 @@ export default function CreateObject() {
       return;
     }
 
+    setIsSubmitting(true);
     try {
-      // Intentar gastar 10 coins antes de crear el objeto
-      await api.post("/coins/spend", { amount: 10 }, {
-        headers: {
-          "Content-Type": "application/json"
-        }
-      });
-
       const formData = new FormData();
       formData.append("titulo", titulo);
       formData.append("descripcion", descripcion);
@@ -45,21 +42,20 @@ export default function CreateObject() {
         formData.append("fotos", file);
       });
 
-      const res = await api.post("/objects", formData, {
+      await api.post("/objects", formData, {
         headers: {
           "Content-Type": "multipart/form-data"
         }
       });
 
-      alert("Objeto creado correctamente y 10 coins gastadas.");
+      await refreshUser(); // Actualizar saldo
+      alert("Objeto creado correctamente.");
       nav("/");
     } catch (err) {
       console.error(err);
-      if (err.response?.data?.msg === "No tienes suficientes coins") {
-        alert("No tienes suficientes coins para crear el objeto.");
-      } else {
-        alert(err.response?.data?.msg || "Error creando objeto");
-      }
+      alert(err.response?.data?.msg || "Error creando objeto");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -187,15 +183,16 @@ export default function CreateObject() {
 
       <button
         onClick={createObject}
+        disabled={isSubmitting}
         style={{
           width: "100%",
           padding: "14px 20px",
-          background: "linear-gradient(135deg, #4A90E2, #3576c9)",
+          background: isSubmitting ? "#ccc" : "linear-gradient(135deg, #4A90E2, #3576c9)",
           color: "white",
           border: "none",
           borderRadius: "12px",
           fontWeight: "700",
-          cursor: "pointer",
+          cursor: isSubmitting ? "not-allowed" : "pointer",
           fontSize: "1.05rem",
           transition: "all 0.25s ease",
           boxShadow: "0 3px 10px rgba(0,0,0,0.15)",
@@ -203,15 +200,19 @@ export default function CreateObject() {
           marginTop: "15px"
         }}
         onMouseOver={(e) => {
-          e.target.style.transform = "translateY(-3px)";
-          e.target.style.boxShadow = "0 6px 16px rgba(0,0,0,0.2)";
+          if (!isSubmitting) {
+            e.target.style.transform = "translateY(-3px)";
+            e.target.style.boxShadow = "0 6px 16px rgba(0,0,0,0.2)";
+          }
         }}
         onMouseOut={(e) => {
-          e.target.style.transform = "translateY(0px)";
-          e.target.style.boxShadow = "0 3px 10px rgba(0,0,0,0.15)";
+          if (!isSubmitting) {
+            e.target.style.transform = "translateY(0px)";
+            e.target.style.boxShadow = "0 3px 10px rgba(0,0,0,0.15)";
+          }
         }}
       >
-        Crear Objeto (10 coins)
+        {isSubmitting ? "Creando..." : "Crear Objeto (20 coins)"}
       </button>
     </div>
   );

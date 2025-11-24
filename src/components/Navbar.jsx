@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
@@ -44,7 +45,21 @@ export default function Navbar() {
             >
               Hola, <strong>{user.nombre}</strong> | 💰 {user.coins}
             </span>
-
+            <Link
+              to="/auctions"
+              style={{
+                marginRight: "16px",
+                fontSize: "1rem",
+                color: "#4A90E2",
+                textDecoration: "none",
+                fontWeight: "600",
+                transition: "0.25s"
+              }}
+              onMouseOver={e => (e.target.style.color = "#3576c9")}
+              onMouseOut={e => (e.target.style.color = "#4A90E2")}
+            >
+              🏷️ Subastas
+            </Link>
             <Link
               to="/profile"
               style={{
@@ -60,7 +75,6 @@ export default function Navbar() {
             >
               Perfil
             </Link>
-
             <Link
               to="/notifications"
               style={{
@@ -76,7 +90,6 @@ export default function Navbar() {
             >
               🔔 Notificaciones
             </Link>
-
             <button
               onClick={logout}
               style={{
@@ -104,6 +117,21 @@ export default function Navbar() {
           </>
         ) : (
           <>
+            <Link
+              to="/auctions"
+              style={{
+                marginRight: "16px",
+                fontSize: "1rem",
+                color: "#4A90E2",
+                textDecoration: "none",
+                fontWeight: "600",
+                transition: "0.25s"
+              }}
+              onMouseOver={e => (e.target.style.color = "#3576c9")}
+              onMouseOut={e => (e.target.style.color = "#4A90E2")}
+            >
+              🏷️ Subastas
+            </Link>
             <Link
               to="/login"
               style={{

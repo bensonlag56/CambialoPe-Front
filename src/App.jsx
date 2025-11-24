@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+
 import Marketplace from "./pages/Marketplace";
 import Discover from "./pages/Discover";
 import Profile from "./pages/Profile";
@@ -11,6 +12,8 @@ import MyObjects from "./pages/MyObjects";
 import Trades from "./pages/Trades";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Navbar from "./components/Navbar";
+import Auctions from "./pages/Auctions";
+import AuctionDetail from "./pages/AuctionDetail";
 
 export default function App() {
   return (
@@ -51,6 +54,10 @@ export default function App() {
         />
 
         <Route path="/objects/:id" element={<ObjectDetail />} />
+
+        {/* Subastas */}
+        <Route path="/auctions" element={<Auctions />} />
+        <Route path="/auction/:id" element={<AuctionDetail />} />
 
         <Route
           path="/notifications"

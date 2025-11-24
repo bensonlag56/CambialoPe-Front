@@ -1,6 +1,7 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useContext } from "react";
 import { useParams } from "react-router-dom";
 import api from "../api/axios";
+import { AuthContext } from "../context/AuthContext";
 
 export default function Trades() {
   const { tradeId } = useParams();
@@ -10,8 +11,7 @@ export default function Trades() {
   const messagesEndRef = useRef(null);
 
   const currentUserId = Number(localStorage.getItem("userId"));
-  console.log("currentUserId:", currentUserId);
-  console.log("trade:", trade);
+  const { refreshUser } = useContext(AuthContext);
 
   const fetchTrade = async () => {
     try {
@@ -79,6 +79,7 @@ export default function Trades() {
     try {
       await api.post(`/trade/${tradeId}/accept`);
       alert("Trueque aceptado");
+      await refreshUser(); // Actualizar saldo
       fetchTrade();
     } catch (err) {
       console.error("Failed to accept trade:", err);
